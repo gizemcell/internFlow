@@ -1,0 +1,139 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam packageStyle rectangle
+
+' --- ACTORS ---
+actor "Student" as student
+actor "Company Supervisor" as supervisor
+actor "Academic Coordinator" as coord
+actor "System Admin" as admin
+
+' --- SYSTEM BOUNDARY ---
+package "Internflow System" {
+
+  ' --- AUTHENTICATION & NOTIFICATIONS ---
+  usecase "Login / Logout" as UC_Login
+  usecase "Reset Password" as UC_ResetPw
+  usecase "View Announcements & FAQs" as UC_ViewInfo
+  usecase "Receive System Warnings" as UC_Notif
+
+  UC_ResetPw .> UC_Login : <<extend>>
+
+  usecase "Deadline Approaching Warning" as UC_N1
+  usecase "Revision / Missing Report Warning" as UC_N2
+  UC_N1 .> UC_Notif : <<extend>>
+  UC_N2 .> UC_Notif : <<extend>>
+
+  ' --- STUDENT USE CASES ---
+  usecase "Add New Internship" as UC_S1
+  usecase "Select Course from Enrollments" as UC_S1a
+  UC_S1 ..> UC_S1a : <<include>>
+
+  usecase "Submit Internship Report" as UC_S4
+  usecase "Fill Dynamic Template" as UC_S4a
+  usecase "Save Report as Draft" as UC_S4_Draft
+  UC_S4 ..> UC_S4a : <<include>>
+  UC_S4_Draft .> UC_S4 : <<extend>>
+
+  usecase "Track Internship Status" as UC_S2
+  usecase "Track Submission Deadlines" as UC_S3
+  usecase "View Supervisor/Coordinator Feedback" as UC_S5
+  usecase "View Internship History" as UC_S6
+
+  ' --- SUPERVISOR USE CASES ---
+  usecase "Access System via Token Link" as UC_SV1
+  usecase "View Student's Report" as UC_SV2
+  usecase "Fill Evaluation Report" as UC_SV3
+  usecase "Provide Additional Feedback" as UC_SV4
+  UC_SV3 ..> UC_SV4 : <<extend>>
+
+  ' --- COORDINATOR & ADMIN SHARED CAPABILITIES ---
+  usecase "View Students & Internships" as UC_C6
+  usecase "Filter by Company or Status" as UC_C6a
+  UC_C6a .> UC_C6 : <<extend>>
+
+  usecase "View Student Total Score" as UC_C8
+  usecase "View Company Surveys & Stats" as UC_C9
+
+  ' YENİ EKLENEN: Form Builder Mimarisi
+  usecase "Manage Dynamic Report Templates\n(Create Sections & Questions)" as UC_C10
+
+  ' --- COORDINATOR SPECIFIC ---
+  usecase "Review & Evaluate Reports" as UC_C1
+  usecase "Request Revision" as UC_C1a
+  UC_C1a .> UC_C1 : <<extend>>
+
+  usecase "Approve Internship Applications" as UC_C2
+  usecase "Verify Enrollment Status" as UC_C2a
+  UC_C2 ..> UC_C2a : <<include>>
+
+  usecase "Approve Company Supervisors" as UC_C3
+
+  usecase "Upload Eligible Lists" as UC_C4
+  usecase "Create Student Enrollments" as UC_C4a
+  UC_C4 ..> UC_C4a : <<include>>
+
+  usecase "Create Announcements & FAQs" as UC_C7
+
+  ' --- ADMIN SPECIFIC ---
+  usecase "Manage All Users" as UC_A1
+
+  ' YENİ EKLENEN: Şirket Yönetimi
+  usecase "Manage Companies Database" as UC_A6
+
+  usecase "Configure Semester Rule Engine" as UC_A2
+  usecase "Activate/Deactivate Semester" as UC_A3
+  usecase "Send Exclusive Announcements" as UC_A4
+
+  usecase "Upload Global Eligible Lists" as UC_A5
+  usecase "Create Global Enrollments" as UC_A5a
+  UC_A5 ..> UC_A5a : <<include>>
+}
+
+' --- RELATIONSHIPS ---
+
+' Student Links
+student --> UC_Login
+student --> UC_ViewInfo
+student --> UC_Notif
+student --> UC_S1
+student --> UC_S2
+student --> UC_S3
+student --> UC_S4
+student --> UC_S5
+student --> UC_S6
+
+' Supervisor Links
+supervisor --> UC_SV1
+supervisor --> UC_SV2
+supervisor --> UC_SV3
+
+' Coordinator Links
+coord --> UC_Login
+coord --> UC_C1
+coord --> UC_C2
+coord --> UC_C3
+coord --> UC_C4
+coord --> UC_C6
+coord --> UC_C7
+coord --> UC_C8
+coord --> UC_C9
+coord --> UC_C10
+
+' Admin Links
+admin --> UC_Login
+admin --> UC_A1
+admin --> UC_A2
+admin --> UC_A3
+admin --> UC_A4
+admin --> UC_A5
+admin --> UC_A6
+admin --> UC_C6
+admin --> UC_C8
+admin --> UC_C9
+admin --> UC_C10
+
+@enduml

@@ -1,0 +1,36 @@
+stages:
+  - build-backend
+  - build-frontend
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .m2/repository/
+    - internflowfe/node_modules/
+
+backend-build:
+  stage: build-backend
+  image: maven:3.9-eclipse-temurin-21
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  script:
+    - echo "Building Backend..."
+    - cd internflowbe
+    - mvn clean package -DskipTests 
+  artifacts:
+    paths:
+      - internflowbe/target/*.jar
+    expire_in: 1 hour
+
+frontend-build:
+  stage: build-frontend
+  image: node:22
+  script:
+    - echo "Building Frontend..."
+    - cd internflowfe
+    - npm ci || npm install 
+    - npm run build
+  artifacts:
+    paths:
+      - internflowfe/dist/
+    expire_in: 1 hour
